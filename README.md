@@ -15,6 +15,8 @@
 - 软件自带的中文画面说明会换成英文，免得被 H3 念出来。
 - 记下每段出片用了多久、大约多少显卡钱。
 
+> **只想做探店视频？** 看 [tandian](tandian/README.md)：把 ClipForge 改成只留探店那几步，H3 地址也填好了。
+
 ## 先装这些（Windows）
 1. [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 2. [Python](https://www.python.org/downloads/) 3.11 或更新

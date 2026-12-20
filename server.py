@@ -672,11 +672,12 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('这一镜没有图。先给它传一张图再点转动态')
         raw = str(b.get('prompt') or '').strip()
         images, roles = [fetch_image(b['image_url'])], ['scene']
-        for r in (b.get('reference_images') or [])[:7]:
+        marks = b.get('reference_roles') or []            # 探店版会说明哪张是博主图；原版 ClipForge 不带这一项
+        for i, r in enumerate((b.get('reference_images') or [])[:7]):
             images.append(fetch_image(r))
-            roles.append('scene')
+            roles.append('host' if marks[i:i + 1] == ['host'] else 'scene')
         _, lines, visible = split_dialogue(raw)
-        host = host_file() and host_file().read_bytes()
+        host = None if 'host' in roles else host_file() and host_file().read_bytes()
         if host and host == images[0]:
             roles[0] = 'host'
         elif host and lines and visible:

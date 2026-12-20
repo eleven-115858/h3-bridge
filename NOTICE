@@ -16,4 +16,8 @@ Copyright (C) 2026 h3-bridge 作者
    从原作者的仓库下载源码来构建。截至 2026-12-20，原仓库没有放许可证文件，
    请不要转发构建出来的镜像；要商用或转发，先问原作者。
 
+3. tandian/tandian.patch
+   在 ClipForge v0.13.0 上改的"探店版"，改动日期 2026-12-20，按 AGPL-3.0 发布。
+   原作者 xixihhhh，https://github.com/xixihhhh/clipforge
+
 本项目和以上两个项目、MiniMax、AutoDL 都没有隶属关系。
