@@ -103,6 +103,10 @@ try:
     call('/api/v1/generate', {**CF, 'image_url': data_url(host), 'prompt': '音频方向：旁白只自然说一遍「大家好」'})
     t = call('/api/status')['tasks'][0]
     ok('博主那一镜由博主自己说', len(t['refs']) == 1 and '<Subject 1> (S1) looks into the lens' in t['prompt'])
+    mine = picture('rgbtestsrc=s=720x1280')
+    call('/api/v1/generate', {**CF, 'seed': 5, 'reference_images': [data_url(mine)], 'reference_roles': ['host']})
+    t = call('/api/status')['tasks'][0]
+    ok('探店版自带的博主图优先，不再加通用那张', len(t['refs']) == 2 and '<Subject 2> (S1) looks into the lens' in t['prompt'], t)
     say = '今天带你们来一家藏在巷子里的小馆子，测试小馆，跟我走'
     call('/api/v1/generate', {**CF, 'duration': 5, 'prompt': f'运镜：static。场景：{say}。音效：环境音，无人声说话，底噪。光影自然。. 音频方向：旁白只自然说一遍「{say}」；不要音乐。'})
     t = call('/api/status')['tasks'][0]
