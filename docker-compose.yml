@@ -1,0 +1,18 @@
+# 两个软件都从原作者那里下载，只开给本机用。
+# 数据放在 Docker 自己的存储里，不挂 Windows 文件夹：我们碰到过一挂就卡在"创建容器"。
+name: h3-bridge
+services:
+  clipforge:
+    image: ghcr.io/xixihhhh/clipforge@sha256:ab63c8b0ee45e09e31e840c4c8a0ce4e47266af55e705081f29933a91d950b80
+    ports: ["127.0.0.1:3300:3000"]
+    volumes: ["clipforge:/data"]
+  go-ai-studio:
+    build: ./docker
+    image: h3-bridge-go-ai-studio:local
+    environment: {DB_PATH: /data/kt-ai-studio.db}
+    ports: ["127.0.0.1:8389:8389"]
+    volumes: ["go-data:/data", "go-output:/app/output"]
+volumes:
+  clipforge:
+  go-data:
+  go-output:

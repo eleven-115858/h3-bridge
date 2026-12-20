@@ -1,0 +1,19 @@
+h3-bridge（H3 对接服务）
+Copyright (C) 2026 h3-bridge 作者
+按 GNU AGPL-3.0 发布，全文见 LICENSE。
+
+本项目用到的别人的东西：
+
+1. clipforge_中英对照.json
+   里面的中文句子摘自 ClipForge 的源码，英文是对应的说明。
+   ClipForge（原名 带货剪手 / daihuo-jianshou）
+   Copyright (C) 2026 xixihhhh，AGPL-3.0
+   https://github.com/xixihhhh/clipforge
+
+2. Go-Ai-Studio
+   https://github.com/yunper-wang/Go-Ai-Studio
+   本仓库不包含它的任何代码、工作流文件或镜像。docker-compose.yml 会在你自己的电脑上
+   从原作者的仓库下载源码来构建。截至 2026-12-20，原仓库没有放许可证文件，
+   请不要转发构建出来的镜像；要商用或转发，先问原作者。
+
+本项目和以上两个项目、MiniMax、AutoDL 都没有隶属关系。

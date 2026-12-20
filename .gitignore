@@ -1,0 +1,6 @@
+config.json
+gpu.json
+data/
+__pycache__/
+*.log
+.env

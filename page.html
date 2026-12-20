@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>H3 对接服务</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:15px/1.6 "Microsoft YaHei",sans-serif;margin:24px auto;max-width:1080px;padding:0 16px;color:#1d2129;background:#f6f7f9}
+h1{font-size:20px}
+section{background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:14px 16px;margin:12px 0}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #eceef2;padding:7px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;color:#667}
+.ok{color:#18794e}.bad{color:#b42318}.run{color:#a15c00}
+img{height:96px;border-radius:6px;display:block;margin:6px 0}img[hidden]{display:none}
+code{background:#eef1f5;padding:1px 6px;border-radius:4px}
+pre{white-space:pre-wrap;font-size:12px;background:#f6f7f9;padding:8px}
+small{color:#667}
+</style>
+<h1>H3 对接服务</h1>
+<section><b>显卡：</b><span id="gpu"></span><br>
+<b>ClipForge 填：</b><code>http://192.168.65.254:8795/wangp</code>　<b>Go-Ai-Studio 填：</b><code>192.168.65.254:8795</code></section>
+<section><b>博主图（给 ClipForge 用）</b><br>
+<small>台词是画面里的人说的时候，自动把这张图加进参考图。Go-Ai-Studio 用它自己项目里的博主图，不用在这里设。</small>
+<img id="host" alt="博主图" hidden><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></section>
+<section><b>任务</b><table id="t"></table></section>
+<script>
+const $ = s => document.querySelector(s);
+const ST = {queued: ['排队', 'run'], running: ['在跑', 'run'], success: ['好了', 'ok'], failed: ['失败', 'bad']};
+const open = new Set();
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+function cell(tr, v, cls) { const d = tr.insertCell(); d.append(v ?? ''); if (cls) d.className = cls; }
+async function load() {
+  let j;
+  try { j = await (await fetch('/api/status')).json(); } catch (e) { $('#gpu').textContent = '服务没开'; return; }
+  $('#gpu').textContent = j.gpu;
+  const h = $('#host'); h.hidden = !j.host_image;
+  if (j.host_image && !h.getAttribute('src')) h.src = '/api/host-image?' + Date.now();
+  const T = $('#t'); T.textContent = '';
+  const head = T.insertRow();
+  for (const x of ['时间', '来自', '状态', '成片', '出片用时', '花费', '内容']) head.append(el('th', {textContent: x}));
+  for (const t of j.tasks) {
+    const r = T.insertRow(), ok = t.status === 'success';
+    cell(r, new Date(t.created * 1000).toLocaleTimeString('zh-CN', {hour12: false}));
+    cell(r, t.source);
+    cell(r, ST[t.status][0] + (ok ? (t.backend === 'mock' ? '（测试片）' : '') : '：' + t.note), ST[t.status][1]);
+    cell(r, ok ? el('a', {href: `/files/${t.id}.mp4`, target: '_blank', textContent: `${t.real_seconds} 秒${t.has_audio ? '' : '，没声音'}`}) : `要 ${t.clip_seconds} 秒`);
+    cell(r, t.used_seconds != null ? t.used_seconds + ' 秒' : '');
+    cell(r, t.cost_yuan ? t.cost_yuan + ' 元' : '');
+    const d = el('details', {open: open.has(t.id)});
+    d.ontoggle = () => d.open ? open.add(t.id) : open.delete(t.id);
+    d.append(el('summary', {textContent: t.refs.length + ' 张参考图'}), el('pre', {textContent: '软件给的：\n' + t.raw_prompt + '\n\n交给 H3 的：\n' + t.prompt}));
+    cell(r, d);
+  }
+}
+$('#file').onchange = async e => {
+  const f = new FormData(); f.append('image', e.target.files[0]);
+  const r = await fetch('/api/host-image', {method: 'POST', body: f});
+  if (!r.ok) alert((await r.json()).error);
+  $('#host').removeAttribute('src'); load();
+};
+load(); setInterval(load, 4000);
+</script>
+</html>
